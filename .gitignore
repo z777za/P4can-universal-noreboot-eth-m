@@ -1,0 +1,9 @@
+build/
+build_*/
+Final-Build/
+__pycache__/
+*.elf
+*.map
+*.bin
+!docs/*.bin
+.DS_Store
