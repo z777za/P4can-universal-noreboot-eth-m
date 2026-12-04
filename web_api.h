@@ -1238,10 +1238,11 @@ static void systemWirelessWriteStatus(JsonWriterArduino &jw) {
   jw.boolean("ethStarted", p4EthStarted);
   jw.boolean("ethLinkUp", p4EthLinkUp);
   jw.boolean("ethHasIp", p4EthHasIp);
-  jw.string("ethMode", p4EthHasIp ? (p4EthStaticFallback ? "STATIC_FALLBACK" : "DHCP") : "NONE");
+  jw.boolean("ethDhcpServer", p4EthDhcpServerActive);
+  jw.string("ethMode", p4EthDhcpServerActive ? "STATIC_DHCPS" : "NONE");
   jw.string("ethHostname", P4_ETH_HOSTNAME ".local");
-  jw.u32("ethSpeedMbps", p4EthLinkUp ? (uint32_t)ETH.linkSpeed() : 0u);
-  jw.boolean("ethFullDuplex", p4EthLinkUp ? ETH.fullDuplex() : false);
+  jw.u32("ethSpeedMbps", p4EthLinkUp ? p4EthSpeedMbps : 0u);
+  jw.boolean("ethFullDuplex", p4EthLinkUp ? p4EthFullDuplex : false);
   jw.boolean("hostedPinsReady", p4NetworkPinsReady);
   jw.boolean("wifiStarted", p4EthStarted);
   jw.boolean("apStarted", p4EthHasIp);
@@ -2300,11 +2301,13 @@ static void wifiApBootStart() {
   if (ready) {
     uint8_t mac[6] = {0};
     p4NetworkReadMac(mac);
-    Serial.printf("[P4-CAN ETH] IP101 ready MAC=%02X:%02X:%02X:%02X:%02X:%02X · DHCP or fallback http://%u.%u.%u.%u (http://%s.local)\n",
+    Serial.printf("[P4-CAN ETH] IP101 ready MAC=%02X:%02X:%02X:%02X:%02X:%02X · Static http://%u.%u.%u.%u (http://%s.local) + DHCPS %u.%u.%u.%u-%u\n",
         mac[0], mac[1], mac[2], mac[3], mac[4], mac[5],
-        (unsigned)P4_ETH_FALLBACK_IP_0, (unsigned)P4_ETH_FALLBACK_IP_1,
-        (unsigned)P4_ETH_FALLBACK_IP_2, (unsigned)P4_ETH_FALLBACK_IP_3,
-        P4_ETH_HOSTNAME);
+        (unsigned)P4_ETH_IP_0, (unsigned)P4_ETH_IP_1,
+        (unsigned)P4_ETH_IP_2, (unsigned)P4_ETH_IP_3,
+        P4_ETH_HOSTNAME,
+        (unsigned)P4_ETH_IP_0, (unsigned)P4_ETH_IP_1,
+        (unsigned)P4_ETH_IP_2, (unsigned)P4_ETH_DHCP_POOL_START, (unsigned)P4_ETH_DHCP_POOL_END);
   } else {
     Serial.printf("[P4-CAN ETH] %s; CAN runs independently\n", p4NetworkPhaseName());
   }
@@ -2336,7 +2339,7 @@ static String wifiApJsonEscape(const String &in) {
 static String wifiApStatusJson() {
 #if P4CAN_BOARD_ETH_M
   String j;
-  j.reserve(256);
+  j.reserve(280);
   JsonWriterArduino jw(j);
   jw.boolean("ok", true);
   jw.string("transport", "ethernet");
@@ -2345,9 +2348,10 @@ static String wifiApStatusJson() {
   jw.string("ip", p4NetworkIpString());
   jw.boolean("linkUp", p4EthLinkUp);
   jw.boolean("hasIp", p4EthHasIp);
-  jw.string("ethMode", p4EthHasIp ? (p4EthStaticFallback ? "STATIC_FALLBACK" : "DHCP") : "NONE");
+  jw.boolean("dhcpServer", p4EthDhcpServerActive);
+  jw.string("ethMode", p4EthDhcpServerActive ? "STATIC_DHCPS" : "NONE");
   jw.string("hostname", P4_ETH_HOSTNAME ".local");
-  jw.u32("speedMbps", p4EthLinkUp ? (uint32_t)ETH.linkSpeed() : 0u);
+  jw.u32("speedMbps", p4EthLinkUp ? p4EthSpeedMbps : 0u);
   jw.string("networkState", p4NetworkPhaseName());
   jw.boolean("hostedWifiStarted", false);
   jw.boolean("bleStartupAllowed", false);

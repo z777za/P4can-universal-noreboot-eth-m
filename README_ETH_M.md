@@ -4,13 +4,13 @@
 
 ## 主要改动
 
-1. **有线以太网替代 ESP-Hosted Wi-Fi（`p4_network.h` / `pin_config.h` / `web_api.h`）**
-   - 启用板载内部 EMAC + `IP101GRI` PHY（`MDC=GPIO31`, `MDIO=GPIO52`, `PHY_RST=GPIO51`, `REF_CLK=GPIO50`, `TX_EN=GPIO49`, `TXD0=34`, `TXD1=35`, `CRS_DV=28`, `RXD0=29`, `RXD1=30`, `EMAC_CLK_EXT_IN`）。
+1. **自建有线以太网栈 + 内置 DHCP 服务端（`p4_network.h` / `pin_config.h` / `web_api.h`）**
+   - 直接基于 ESP-IDF `esp_eth` + `esp_netif`（`ESP_NETIF_DHCP_SERVER`）驱动板载内部 EMAC + `IP101GRI` PHY（`MDC=GPIO31`, `MDIO=GPIO52`, `PHY_RST=GPIO51`, `REF_CLK=GPIO50`, `TX_EN=GPIO49`, `TXD0=34`, `TXD1=35`, `CRS_DV=28`, `RXD0=29`, `RXD1=30`, `EMAC_CLK_EXT_IN`）。
    - **不插网线时 CAN 独立正常运行**：启动流程完全非阻塞，车辆上电后无需连接网线即可正常执行所有 CAN / TLSSC 免重启功能。
-   - **双模式联网 + mDNS**：
-     - **接路由器 / 便携 Wi-Fi**：优先通过 DHCP 自动获取 IP，同时开启 mDNS，浏览器直接访问 `http://p4can.local`（或从串口日志查看分配到的 IP）。
-     - **网线直连电脑 / 手机 USB-C 网卡**：插上网线 6 秒内未收到 DHCP 时，自动回退固定静态 IP **`192.168.4.1`**（子网掩码 `255.255.255.0`）。将电脑/手机有线网卡手动设为 `192.168.4.2 / 255.255.255.0` 后，浏览器打开 `http://192.168.4.1` 即可。
-     - 拔掉网线后会自动重置回 DHCP 模式，后续改插路由器无需重启板子。
+   - **即插即用直连访问（固定 IP + 内置 DHCP 服务端 + mDNS）**：
+     - 板子固定 IP **`192.168.4.1/24`**，网口内置 **DHCP Server**（分配地址池 `192.168.4.10 – 192.168.4.99`）。
+     - 用网线直接连电脑或手机 USB-C 有线网卡后，终端会自动拿到 `192.168.4.x` 的 IP，浏览器直接访问 `http://192.168.4.1` 或 `http://p4can.local` 即可。
+     - ⚠️ 请勿将该网口直接插进已有 DHCP 服务的普通家用路由器 LAN 口（避免局域网出现两个 DHCP 服务端）。
 2. **修复 CAN 引脚冲突并保护以太网引脚（`pin_config.h` / `can_gpio_pure.h` / 仪表盘）**
    - 原版 `pin_config.h` 中的 `CAN_CHASSIS_TX=50`、`CAN_CHASSIS_RX=49` 与以太网 `REF_CLK/TX_EN` 冲突，已修正为 `22 / 23`。
    - 受保护不可分配给 CAN 的引脚已切换为：`GPIO24–25`（USB CDC/JTAG）与 `GPIO28–31, 34–35, 49–52`（以太网 RMII/PHY）。

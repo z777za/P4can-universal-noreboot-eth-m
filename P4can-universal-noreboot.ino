@@ -3,7 +3,11 @@
 #include <Arduino.h>
 #include "pin_config.h"
 #if P4CAN_BOARD_ETH_M
-#include <ETH.h>
+#include <esp_eth.h>
+#include <esp_netif.h>
+#include <esp_event.h>
+#include <dhcpserver/dhcpserver.h>
+#include <lwip/inet.h>
 #include <ESPmDNS.h>
 #else
 #include <WiFi.h>

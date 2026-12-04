@@ -17,7 +17,6 @@
 
 #if P4CAN_BOARD_ETH_M
 // Waveshare ESP32-P4-ETH / ESP32-P4-ETH-M onboard Ethernet PHY (IP101GRI RMII)
-#define P4_ETH_PHY_TYPE      ETH_PHY_IP101
 #define P4_ETH_PHY_ADDR      1
 #define P4_ETH_PHY_MDC       31
 #define P4_ETH_PHY_MDIO      52
@@ -30,13 +29,14 @@
 #define P4_ETH_RMII_TX_EN    49
 #define P4_ETH_RMII_REF_CLK  50
 
-// Ethernet DHCP + automatic static fallback + mDNS settings
+// Static IP 192.168.4.1/24 + built-in DHCP server (pool 192.168.4.10 - 192.168.4.99) + mDNS
 #define P4_ETH_HOSTNAME        "p4can"
-#define P4_ETH_DHCP_TIMEOUT_MS 6000u
-#define P4_ETH_FALLBACK_IP_0   192
-#define P4_ETH_FALLBACK_IP_1   168
-#define P4_ETH_FALLBACK_IP_2   4
-#define P4_ETH_FALLBACK_IP_3   1
+#define P4_ETH_IP_0            192
+#define P4_ETH_IP_1            168
+#define P4_ETH_IP_2            4
+#define P4_ETH_IP_3            1
+#define P4_ETH_DHCP_POOL_START 10
+#define P4_ETH_DHCP_POOL_END   99
 #else
 // Legacy Waveshare ESP32-P4-WIFI6 (ESP-Hosted C6 over SDIO)
 #define HOSTED_CLK 18
