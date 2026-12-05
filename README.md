@@ -1,5 +1,5 @@
 # P4can-universal-noreboot (ESP32-P4-ETH-M 版)
-
+【纯AI coding 不一定有用，我没板子，没测试，纸上谈兵】
 基于 `P4can-universal-noreboot`（上游 `v3.35.3` + `TLSSC` 免重启补丁）适配微雪 **Waveshare ESP32-P4-ETH / ESP32-P4-ETH-M**（带预焊排针、板载 100Mbps RJ45 以太网 IP101GRI PHY、无板载 ESP32-C6 Wi-Fi/蓝牙）。
 
 ## 主要特性
